@@ -1,0 +1,42 @@
+package com.project.trading.config;
+
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+
+
+@Configuration
+public class AppConfig {
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
+        http.sessionManagement(management ->
+                        management.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+                .authorizeHttpRequests(auth ->
+                        auth.requestMatchers(new AntPathRequestMatcher("/api/**")).authenticated()
+                                .anyRequest().permitAll())
+
+                .addFilterBefore(new JwtTokenValidator(), BasicAuthenticationFilter.class)
+
+                .csrf(csrf -> csrf.disable())
+
+                .cors(cors -> cors.configurationSource(corsConfigurationSource())); // now valid
+
+        return http.build();
+    }
+
+
+    private CorsConfigurationSource corsConfigurationSource() {
+        return null;
+    }
+
+
+}
